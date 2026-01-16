@@ -1,0 +1,142 @@
+#include <iostream>
+#include <string>
+#include <limits>
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <cstdlib>
+#endif
+
+using namespace std;
+
+void clearConsole() {
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+void displayHeader(const string& title) {
+    cout << "[ + ] Фигура: \"" << title << "\"\n\n";
+}
+
+void displayMenu(const string& option1, const string& option2) {
+    cout << "[ 1 ] " << option1 << endl;
+    cout << "[ 2 ] " << option2 << endl;
+}
+
+int getChoice(const string& prompt) {
+    int choice;
+    while (true) {
+        cout << "\n[ + ] " << prompt << ": ";
+        cin >> choice;
+        
+        if (cin.fail() || (choice != 1 && choice != 2)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Ошибка: выберите 1 или 2" << endl;
+        } else {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return choice;
+        }
+    }
+}
+
+int getPositiveInteger(const string& prompt) {
+    int value;
+    while (true) {
+        cout << "[ + ] " << prompt << ": ";
+        cin >> value;
+        
+        if (cin.fail() || value <= 0) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Ошибка: введите положительное целое число" << endl;
+        } else {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return value;
+        }
+    }
+}
+
+string getTexture() {
+    string texture;
+    cout << "[ + ] Текстура: ";
+    getline(cin, texture);
+    
+    // Если пользователь ничего не ввел, используем символ по умолчанию
+    if (texture.empty()) {
+        return "#";
+    }
+    return texture;
+}
+
+void drawFilledSquare(int size, const string& texture) {
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            cout << texture << "   ";
+        }
+        cout << endl;
+    }
+}
+
+void drawEmptySquare(int size, const string& texture) {
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            if (i == 0 || i == size - 1 || j == 0 || j == size - 1) {
+                cout << texture << "   ";
+            } else {
+                cout << "    "; // 3 пробела + 1 для выравнивания
+            }
+        }
+        cout << endl;
+    }
+}
+
+int main() {
+    // Установка русской локали для консоли (для Windows)
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+    
+    // Основное меню
+    clearConsole();
+    cout << "[ + ] Программа - \"Геометрические фигуры\"\n\n";
+    displayMenu("Линия", "Квадрат");
+    
+    int figureChoice = getChoice("Выберите фигуру");
+    
+    // Если выбрана фигура "Квадрат"
+    if (figureChoice == 2) {
+        clearConsole();
+        displayHeader("Квадрат");
+        
+        // Меню типа квадрата
+        displayMenu("Заполненный", "Пустой");
+        
+        int typeChoice = getChoice("Выберите тип");
+        
+        // Запрос размера и текстуры
+        int size = getPositiveInteger("Размер");
+        string texture = getTexture();
+        
+        // Очистка консоли и вывод результата
+        clearConsole();
+        cout << "[ + ] Результат:\n\n";
+        
+        // Рисование квадрата
+        if (typeChoice == 1) {
+            drawFilledSquare(size, texture);
+        } else {
+            drawEmptySquare(size, texture);
+        }
+    }
+    
+    // Пауза перед завершением программы
+    cout << "\n\nНажмите Enter для выхода...";
+    cin.get();
+    
+    return 0;
+}
